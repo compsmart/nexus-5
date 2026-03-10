@@ -1,0 +1,595 @@
+{% extends "base.html" %}
+
+{% block title %}Nexus-5 Chat{% endblock %}
+
+{% block body %}
+<div class="flex flex-col h-screen" x-data="nexusApp()">
+
+  <!-- Top bar -->
+  <header class="flex items-center justify-between px-6 py-3 bg-gray-800 border-b border-gray-700 flex-shrink-0">
+    <div class="flex items-center gap-3">
+      <h1 class="text-lg font-bold text-gray-100">Nexus-5</h1>
+      <span class="badge badge-info">Qwen2.5-7B</span>
+      <template x-if="status.loaded">
+        <span class="badge badge-success pulse-green">Ready</span>
+      </template>
+      <template x-if="!status.loaded">
+        <span class="badge badge-warning">Loading...</span>
+      </template>
+    </div>
+    <div class="flex items-center gap-3 text-sm text-gray-400">
+      <span x-text="status.slot_count + ' slots'"></span>
+      <span>&middot;</span>
+      <span x-text="status.entity_count + ' entities'"></span>
+      <button @click="resetMemory()" class="ml-4 px-3 py-1 text-xs rounded bg-red-900/50 text-red-300 hover:bg-red-900 transition">Reset Memory</button>
+    </div>
+  </header>
+
+  <!-- Main panels -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- LEFT: Chat (60%) -->
+    <div class="w-3/5 flex flex-col border-r border-gray-700">
+
+      <!-- Messages -->
+      <div class="flex-1 overflow-y-auto px-6 py-4 space-y-4" id="chat-messages" x-ref="chatMessages">
+        <template x-if="messages.length === 0">
+          <div class="flex items-center justify-center h-full text-gray-500">
+            <div class="text-center">
+              <p class="text-lg mb-2">Welcome to Nexus-5</p>
+              <p class="text-sm">Import some knowledge on the right, then ask questions here.</p>
+            </div>
+          </div>
+        </template>
+
+        <template x-for="(msg, idx) in messages" :key="idx">
+          <div>
+            <!-- User message -->
+            <template x-if="msg.role === 'user'">
+              <div class="flex justify-end">
+                <div class="chat-bubble chat-user" x-text="msg.content"></div>
+              </div>
+            </template>
+
+            <!-- Agent message -->
+            <template x-if="msg.role === 'agent'">
+              <div class="flex flex-col gap-2">
+                <div class="chat-bubble chat-agent" x-text="msg.content"></div>
+
+                <!-- Metadata accordion -->
+                <div class="ml-2 text-xs" x-show="msg.meta">
+                  <button @click="msg.showMeta = !msg.showMeta" class="text-gray-500 hover:text-gray-300 flex items-center gap-1">
+                    <svg :class="msg.showMeta ? 'rotate-90' : ''" class="w-3 h-3 transition-transform" fill="currentColor" viewBox="0 0 20 20"><path d="M6 4l8 6-8 6V4z"/></svg>
+                    <span class="badge" :class="routeBadge(msg.meta.routing_decision)" x-text="msg.meta.routing_decision"></span>
+                    <span class="text-gray-500">confidence: <span x-text="msg.meta.confidence"></span></span>
+                    <span class="text-gray-500">&middot; <span x-text="msg.meta.hops_used"></span> hops</span>
+                    <span class="text-gray-500">&middot; <span x-text="msg.meta.latency_ms + 'ms'"></span></span>
+                  </button>
+
+                  <div x-show="msg.showMeta" x-collapse class="mt-2 space-y-2 pl-2 border-l border-gray-700">
+                    <!-- References -->
+                    <template x-if="msg.meta.references && msg.meta.references.length > 0">
+                      <div>
+                        <p class="text-gray-500 font-medium mb-1">Retrieved memories:</p>
+                        <template x-for="ref in msg.meta.references" :key="ref.text">
+                          <div class="ref-item mb-1 flex justify-between items-start gap-2">
+                            <span class="text-gray-300 flex-1" x-text="ref.text.substring(0, 200)"></span>
+                            <span class="ref-score flex-shrink-0" x-text="ref.score.toFixed(3)"></span>
+                          </div>
+                        </template>
+                      </div>
+                    </template>
+
+                    <!-- Reasoning chain -->
+                    <template x-if="msg.meta.reasoning_chain && msg.meta.reasoning_chain.length > 0">
+                      <div>
+                        <p class="text-gray-500 font-medium mb-1">Reasoning chain:</p>
+                        <template x-for="(step, si) in msg.meta.reasoning_chain" :key="si">
+                          <p class="text-gray-400 text-xs pl-2 mb-0.5">
+                            <span class="text-blue-400" x-text="'[' + (si+1) + ']'"></span>
+                            <span x-text="step.substring(0, 150)"></span>
+                          </p>
+                        </template>
+                      </div>
+                    </template>
+
+                    <!-- Entropy -->
+                    <p class="text-gray-500">Entropy: <span class="text-gray-300" x-text="msg.meta.entropy"></span></p>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </template>
+
+        <!-- Typing indicator -->
+        <div x-show="loading" class="flex">
+          <div class="chat-bubble chat-agent flex items-center gap-1 py-3">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input bar -->
+      <div class="px-6 py-4 border-t border-gray-700 bg-gray-800 flex-shrink-0">
+        <form @submit.prevent="sendMessage()" class="flex gap-3">
+          <input x-model="input" type="text" placeholder="Ask a question..."
+                 class="flex-1 bg-gray-900 border border-gray-600 rounded-lg px-4 py-2.5 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                 :disabled="loading" x-ref="chatInput">
+          <button type="submit" :disabled="loading || !input.trim()"
+                  class="px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition">
+            Send
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT: Memory Sidebar (40%) -->
+    <div class="w-2/5 flex flex-col bg-gray-850">
+
+      <!-- Tabs -->
+      <div class="flex border-b border-gray-700 px-4 flex-shrink-0">
+        <button @click="activeTab = 'import'" :class="activeTab === 'import' ? 'active' : ''" class="tab-btn">Import</button>
+        <button @click="activeTab = 'browse'" :class="activeTab === 'browse' ? 'active' : ''" class="tab-btn">Browse</button>
+        <button @click="activeTab = 'stats'; loadStats()" :class="activeTab === 'stats' ? 'active' : ''" class="tab-btn">Stats</button>
+        <button @click="activeTab = 'recall'" :class="activeTab === 'recall' ? 'active' : ''" class="tab-btn">Live Recall</button>
+      </div>
+
+      <!-- Tab content -->
+      <div class="flex-1 overflow-y-auto p-4">
+
+        <!-- IMPORT TAB -->
+        <div x-show="activeTab === 'import'" class="space-y-4">
+          <div class="card">
+            <div class="card-header">Paste Text</div>
+            <textarea x-model="importText" rows="6" placeholder="Paste facts, paragraphs, or knowledge here..."
+                      class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 resize-y"></textarea>
+            <button @click="importTextAction()" :disabled="!importText.trim() || importing"
+                    class="mt-2 w-full px-4 py-2 bg-green-700 text-white rounded-lg text-sm font-medium hover:bg-green-600 disabled:opacity-50 transition">
+              <span x-show="!importing">Import Text</span>
+              <span x-show="importing">Importing...</span>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">Import from URL</div>
+            <div class="flex gap-2">
+              <input x-model="importUrl" type="url" placeholder="https://..."
+                     class="flex-1 bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500">
+              <button @click="importUrlAction()" :disabled="!importUrl.trim() || importing"
+                      class="px-4 py-2 bg-green-700 text-white rounded-lg text-sm font-medium hover:bg-green-600 disabled:opacity-50 transition">
+                Fetch
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">Upload File</div>
+            <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-gray-600 border-dashed rounded-lg cursor-pointer bg-gray-900 hover:bg-gray-800 transition">
+              <div class="flex flex-col items-center justify-center pt-2 pb-3">
+                <svg class="w-6 h-6 mb-1 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                <p class="text-xs text-gray-500">Click to upload (.txt, .md, .json)</p>
+              </div>
+              <input type="file" class="hidden" accept=".txt,.md,.json,.csv" @change="importFileAction($event)">
+            </label>
+          </div>
+
+          <!-- Import result -->
+          <template x-if="importResult">
+            <div class="digest-box">
+              <p class="text-sm text-gray-300" x-text="importResult"></p>
+            </div>
+          </template>
+        </div>
+
+        <!-- BROWSE TAB -->
+        <div x-show="activeTab === 'browse'" class="space-y-3">
+          <div class="flex gap-2 mb-3">
+            <input x-model="browseSearch" @input.debounce.300ms="searchMemory()" type="text" placeholder="Search memory slots..."
+                   class="flex-1 bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500">
+          </div>
+
+          <template x-if="browseSlots.length === 0">
+            <p class="text-sm text-gray-500 text-center py-8">No memory slots yet. Import some knowledge first.</p>
+          </template>
+
+          <template x-for="(slot, si) in browseSlots" :key="si">
+            <div class="card p-3 mb-2">
+              <div class="flex justify-between items-start gap-2 mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-info text-xs" x-text="slot.slot_type"></span>
+                  <span class="text-xs text-gray-500" x-text="'#' + slot.idx"></span>
+                </div>
+                <div class="flex gap-1">
+                  <button @click="editSlot(slot)" class="text-xs text-blue-400 hover:text-blue-300 px-1">Edit</button>
+                  <button @click="deleteSlot(slot)" class="text-xs text-red-400 hover:text-red-300 px-1">Delete</button>
+                </div>
+              </div>
+              <p class="text-sm text-gray-300 break-words" x-text="slot.text.substring(0, 200) + (slot.text.length > 200 ? '...' : '')"></p>
+              <template x-if="slot.ptc_subj">
+                <p class="text-xs text-gray-500 mt-1">
+                  <span x-text="slot.ptc_subj"></span> <span class="text-blue-400" x-text="slot.ptc_pred"></span> <span x-text="slot.ptc_obj"></span>
+                </p>
+              </template>
+            </div>
+          </template>
+
+          <!-- Pagination -->
+          <div class="flex justify-between items-center pt-2" x-show="browseTotal > browseLimit">
+            <button @click="browsePage = Math.max(0, browsePage - 1); loadBrowse()"
+                    :disabled="browsePage === 0" class="text-xs text-gray-400 hover:text-gray-200 disabled:opacity-30">Previous</button>
+            <span class="text-xs text-gray-500" x-text="'Page ' + (browsePage+1) + ' of ' + Math.ceil(browseTotal / browseLimit)"></span>
+            <button @click="browsePage++; loadBrowse()"
+                    :disabled="(browsePage + 1) * browseLimit >= browseTotal" class="text-xs text-gray-400 hover:text-gray-200 disabled:opacity-30">Next</button>
+          </div>
+        </div>
+
+        <!-- STATS TAB -->
+        <div x-show="activeTab === 'stats'" class="space-y-4">
+          <div class="card">
+            <div class="card-header">Memory Overview</div>
+            <div class="space-y-3">
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Commitment Slots</span>
+                <span class="text-gray-100" x-text="stats.commitment_slots"></span>
+              </div>
+              <div class="bar-container">
+                <div class="bar-fill" :class="stats.commitment_slots / stats.max_slots > 0.8 ? 'high' : stats.commitment_slots / stats.max_slots > 0.5 ? 'medium' : 'low'"
+                     :style="'width: ' + Math.min(100, (stats.commitment_slots / Math.max(stats.max_slots, 1)) * 100) + '%'"></div>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Pyramid Entries</span>
+                <span class="text-gray-100" x-text="stats.pyramid_entries"></span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Indexed Titles</span>
+                <span class="text-gray-100" x-text="stats.title_count"></span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Unique Entities</span>
+                <span class="text-gray-100" x-text="stats.entity_count"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" x-show="stats.type_counts">
+            <div class="card-header">Slot Types</div>
+            <template x-for="(count, type) in stats.type_counts" :key="type">
+              <div class="flex justify-between text-sm py-1">
+                <span class="text-gray-400" x-text="type"></span>
+                <span class="badge badge-neutral" x-text="count"></span>
+              </div>
+            </template>
+          </div>
+
+          <div class="card" x-show="stats.pyramid_tiers">
+            <div class="card-header">Pyramid Tiers</div>
+            <template x-for="(count, tier) in stats.pyramid_tiers" :key="tier">
+              <div class="flex justify-between text-sm py-1">
+                <span class="text-gray-400" x-text="tier"></span>
+                <span class="badge badge-info" x-text="count"></span>
+              </div>
+            </template>
+          </div>
+
+          <div class="card" x-show="stats.top_entities && stats.top_entities.length > 0">
+            <div class="card-header">Top Entities</div>
+            <template x-for="ent in stats.top_entities" :key="ent.name">
+              <div class="flex justify-between text-sm py-1">
+                <span class="text-gray-300" x-text="ent.name"></span>
+                <span class="text-gray-500" x-text="ent.count + ' slots'"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- LIVE RECALL TAB -->
+        <div x-show="activeTab === 'recall'" class="space-y-3">
+          <template x-if="!lastRecall">
+            <p class="text-sm text-gray-500 text-center py-8">Send a message to see live memory recall.</p>
+          </template>
+
+          <template x-if="lastRecall">
+            <div class="space-y-3">
+              <div class="digest-box">
+                <p class="text-xs text-blue-400 uppercase font-semibold mb-1">Routing Decision</p>
+                <div class="flex items-center gap-3">
+                  <span class="badge text-sm" :class="routeBadge(lastRecall.routing_decision)" x-text="lastRecall.routing_decision"></span>
+                  <span class="text-sm text-gray-300">Confidence: <span class="text-white font-medium" x-text="lastRecall.confidence"></span></span>
+                  <span class="text-sm text-gray-300">Entropy: <span class="text-white font-medium" x-text="lastRecall.entropy"></span></span>
+                </div>
+              </div>
+
+              <div class="card" x-show="lastRecall.references && lastRecall.references.length > 0">
+                <div class="card-header">Retrieved Memories (<span x-text="lastRecall.references.length"></span>)</div>
+                <div class="space-y-2">
+                  <template x-for="(ref, ri) in lastRecall.references" :key="ri">
+                    <div class="ref-item">
+                      <div class="flex justify-between items-start gap-2">
+                        <span class="text-gray-300 text-xs flex-1" x-text="ref.text"></span>
+                        <span class="ref-score flex-shrink-0" x-text="ref.score.toFixed(4)"></span>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+
+              <div class="card" x-show="lastRecall.reasoning_chain && lastRecall.reasoning_chain.length > 0">
+                <div class="card-header">Reasoning Chain (<span x-text="lastRecall.hops_used"></span> hops)</div>
+                <div class="space-y-1">
+                  <template x-for="(step, si) in lastRecall.reasoning_chain" :key="si">
+                    <p class="text-xs text-gray-400 pl-2 border-l-2 border-gray-700 py-1">
+                      <span class="text-blue-400 font-medium" x-text="'Step ' + (si+1) + ':'"></span>
+                      <span x-text="step"></span>
+                    </p>
+                  </template>
+                </div>
+              </div>
+
+              <div class="card" x-show="lastRecall.bridge_entities && lastRecall.bridge_entities.length > 0">
+                <div class="card-header">Bridge Entities</div>
+                <div class="flex flex-wrap gap-2">
+                  <template x-for="ent in lastRecall.bridge_entities" :key="ent">
+                    <span class="badge badge-info" x-text="ent"></span>
+                  </template>
+                </div>
+              </div>
+
+              <p class="text-xs text-gray-500 text-right">Latency: <span x-text="lastRecall.latency_ms + 'ms'"></span></p>
+            </div>
+          </template>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit modal -->
+  <div x-show="editModal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50" x-cloak>
+    <div class="bg-gray-800 rounded-xl p-6 w-full max-w-lg mx-4 shadow-2xl" @click.outside="editModal = false">
+      <h3 class="text-lg font-semibold mb-4">Edit Memory Slot</h3>
+      <textarea x-model="editText" rows="5"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-blue-500 resize-y"></textarea>
+      <div class="flex justify-end gap-3 mt-4">
+        <button @click="editModal = false" class="px-4 py-2 text-sm text-gray-400 hover:text-gray-200">Cancel</button>
+        <button @click="saveSlotEdit()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function nexusApp() {
+  return {
+    // Chat state
+    messages: [],
+    input: '',
+    loading: false,
+
+    // Status
+    status: { loaded: false, slot_count: 0, entity_count: 0 },
+
+    // Sidebar state
+    activeTab: 'import',
+
+    // Import
+    importText: '',
+    importUrl: '',
+    importing: false,
+    importResult: null,
+
+    // Browse
+    browseSlots: [],
+    browseSearch: '',
+    browsePage: 0,
+    browseLimit: 20,
+    browseTotal: 0,
+
+    // Stats
+    stats: { commitment_slots: 0, pyramid_entries: 0, title_count: 0, entity_count: 0, max_slots: 10000, type_counts: {}, pyramid_tiers: {}, top_entities: [] },
+
+    // Live Recall
+    lastRecall: null,
+
+    // Edit modal
+    editModal: false,
+    editSlotData: null,
+    editText: '',
+
+    init() {
+      this.checkStatus();
+      this.loadBrowse();
+      setInterval(() => this.checkStatus(), 10000);
+    },
+
+    async checkStatus() {
+      try {
+        const r = await fetch('/api/status');
+        this.status = await r.json();
+      } catch(e) {}
+    },
+
+    async sendMessage() {
+      const text = this.input.trim();
+      if (!text || this.loading) return;
+
+      this.messages.push({ role: 'user', content: text });
+      this.input = '';
+      this.loading = true;
+
+      this.$nextTick(() => {
+        this.$refs.chatMessages.scrollTop = this.$refs.chatMessages.scrollHeight;
+      });
+
+      try {
+        const r = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await r.json();
+
+        this.messages.push({
+          role: 'agent',
+          content: data.answer,
+          meta: data,
+          showMeta: false
+        });
+
+        this.lastRecall = data;
+        this.checkStatus();
+      } catch(e) {
+        this.messages.push({ role: 'agent', content: 'Error: ' + e.message, meta: null });
+      }
+
+      this.loading = false;
+      this.$nextTick(() => {
+        this.$refs.chatMessages.scrollTop = this.$refs.chatMessages.scrollHeight;
+      });
+    },
+
+    routeBadge(route) {
+      const map = {
+        'INJECT_FULL': 'badge-inject', 'INJECT_TOP1': 'badge-inject',
+        'HEDGE': 'badge-hedge', 'SKIP': 'badge-skip', 'REJECT': 'badge-reject'
+      };
+      return map[route] || 'badge-neutral';
+    },
+
+    async importTextAction() {
+      this.importing = true;
+      this.importResult = null;
+      try {
+        const r = await fetch('/api/import/text', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: this.importText })
+        });
+        const data = await r.json();
+        this.importResult = data.message;
+        this.importText = '';
+        this.checkStatus();
+        this.loadBrowse();
+      } catch(e) {
+        this.importResult = 'Error: ' + e.message;
+      }
+      this.importing = false;
+    },
+
+    async importUrlAction() {
+      this.importing = true;
+      this.importResult = null;
+      try {
+        const r = await fetch('/api/import/url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: this.importUrl })
+        });
+        const data = await r.json();
+        this.importResult = data.message;
+        this.importUrl = '';
+        this.checkStatus();
+        this.loadBrowse();
+      } catch(e) {
+        this.importResult = 'Error: ' + e.message;
+      }
+      this.importing = false;
+    },
+
+    async importFileAction(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      this.importing = true;
+      this.importResult = null;
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const r = await fetch('/api/import/file', { method: 'POST', body: formData });
+        const data = await r.json();
+        this.importResult = data.message;
+        this.checkStatus();
+        this.loadBrowse();
+      } catch(e) {
+        this.importResult = 'Error: ' + e.message;
+      }
+      this.importing = false;
+      event.target.value = '';
+    },
+
+    async loadBrowse() {
+      const params = new URLSearchParams({
+        offset: this.browsePage * this.browseLimit,
+        limit: this.browseLimit,
+      });
+      if (this.browseSearch.trim()) params.set('q', this.browseSearch.trim());
+      try {
+        const r = await fetch('/api/memory/browse?' + params);
+        const data = await r.json();
+        this.browseSlots = data.slots;
+        this.browseTotal = data.total;
+      } catch(e) {}
+    },
+
+    async searchMemory() {
+      this.browsePage = 0;
+      this.loadBrowse();
+    },
+
+    editSlot(slot) {
+      this.editSlotData = slot;
+      this.editText = slot.text;
+      this.editModal = true;
+    },
+
+    async saveSlotEdit() {
+      if (!this.editSlotData) return;
+      try {
+        await fetch('/api/memory/slot', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idx: this.editSlotData.idx, text: this.editText })
+        });
+        this.editModal = false;
+        this.loadBrowse();
+        this.checkStatus();
+      } catch(e) {}
+    },
+
+    async deleteSlot(slot) {
+      if (!confirm('Delete this memory slot?')) return;
+      try {
+        await fetch('/api/memory/slot', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idx: slot.idx })
+        });
+        this.loadBrowse();
+        this.checkStatus();
+      } catch(e) {}
+    },
+
+    async loadStats() {
+      try {
+        const r = await fetch('/api/memory/stats');
+        this.stats = await r.json();
+      } catch(e) {}
+    },
+
+    async resetMemory() {
+      if (!confirm('Clear ALL memory? This cannot be undone.')) return;
+      try {
+        await fetch('/api/reset', { method: 'POST' });
+        this.messages = [];
+        this.browseSlots = [];
+        this.browseTotal = 0;
+        this.lastRecall = null;
+        this.checkStatus();
+        this.loadStats();
+      } catch(e) {}
+    }
+  };
+}
+</script>
+{% endblock %}

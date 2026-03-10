@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.pt
+*.bin
+*.safetensors
+checkpoints/
+models/checkpoints/
+datasets/cache/
+benchmarks/runs/*/events.jsonl
+.env
+*.log

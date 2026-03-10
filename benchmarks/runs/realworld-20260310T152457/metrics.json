@@ -1,0 +1,49 @@
+{
+  "run_id": "20260310T152457",
+  "overall_score": 0.9328038033395176,
+  "suites": {
+    "wiki_recall": {
+      "accuracy": 0.9375,
+      "total": 16,
+      "correct": 15,
+      "latency_p50_ms": 493.23034286499023,
+      "latency_p95_ms": 5664.639711380005,
+      "breakdown": {
+        "Marie Curie": 1.0,
+        "Alan Turing": 1.0,
+        "The Great Wall of China": 0.8
+      }
+    },
+    "conversation_memory": {
+      "accuracy": 0.9545454545454546,
+      "total": 22,
+      "correct": 21,
+      "latency_p50_ms": 433.79926681518555,
+      "latency_p95_ms": 1295.382022857666,
+      "breakdown": {
+        "conv_1": 1.0,
+        "conv_2": 0.875,
+        "conv_3": 1.0
+      }
+    },
+    "noise_robustness": {
+      "accuracy": 1.0,
+      "total": 7,
+      "correct": 7,
+      "latency_p50_ms": 632.1320533752441,
+      "latency_p95_ms": 1440.9844875335693,
+      "breakdown": {}
+    },
+    "real_multihop": {
+      "accuracy": 0.8571428571428571,
+      "total": 7,
+      "correct": 6,
+      "latency_p50_ms": 2044.6412563323975,
+      "latency_p95_ms": 2682.182788848877,
+      "breakdown": {
+        "3-hop": 0.5,
+        "2-hop": 1.0
+      }
+    }
+  }
+}

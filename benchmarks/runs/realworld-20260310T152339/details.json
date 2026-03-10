@@ -1,0 +1,549 @@
+{
+  "wiki_recall": [
+    {
+      "article": "Marie Curie",
+      "question": "Where and when was Marie Curie born?",
+      "expected_keywords": [
+        "Warsaw",
+        "1867"
+      ],
+      "response": "Warsaw, Kingdom of Poland, 7 November 1867",
+      "correct": true,
+      "latency_ms": 5573.763608932495
+    },
+    {
+      "article": "Marie Curie",
+      "question": "What two elements did Marie Curie discover?",
+      "expected_keywords": [
+        "polonium",
+        "radium"
+      ],
+      "response": "polonium; radium",
+      "correct": true,
+      "latency_ms": 603.0962467193604
+    },
+    {
+      "article": "Marie Curie",
+      "question": "How did Marie Curie die?",
+      "expected_keywords": [
+        "aplastic anemia",
+        "radiation"
+      ],
+      "response": "aplastic anemia likely caused by long-term radiation exposure",
+      "correct": true,
+      "latency_ms": 736.2606525421143
+    },
+    {
+      "article": "Marie Curie",
+      "question": "Who shared the 1903 Nobel Prize in Physics with Marie Curie?",
+      "expected_keywords": [
+        "Pierre Curie",
+        "Becquerel"
+      ],
+      "response": "Pierre Curie",
+      "correct": true,
+      "latency_ms": 485.35656929016113
+    },
+    {
+      "article": "Marie Curie",
+      "question": "What did Marie Curie develop during World War I?",
+      "expected_keywords": [
+        "radiography",
+        "X-ray"
+      ],
+      "response": "mobile radiography units",
+      "correct": true,
+      "latency_ms": 509.3522071838379
+    },
+    {
+      "article": "Marie Curie",
+      "question": "Why was polonium named polonium?",
+      "expected_keywords": [
+        "Poland",
+        "homeland"
+      ],
+      "response": "After her homeland Poland",
+      "correct": true,
+      "latency_ms": 654.564619064331
+    },
+    {
+      "article": "Alan Turing",
+      "question": "Where was Alan Turing born?",
+      "expected_keywords": [
+        "Maida Vale",
+        "London"
+      ],
+      "response": "Maida Vale, London",
+      "correct": true,
+      "latency_ms": 503.42631340026855
+    },
+    {
+      "article": "Alan Turing",
+      "question": "What did Turing work on at Bletchley Park?",
+      "expected_keywords": [
+        "codebreaking",
+        "Enigma"
+      ],
+      "response": "speeding the breaking of German ciphers, including the Enigma machine",
+      "correct": true,
+      "latency_ms": 910.6779098510742
+    },
+    {
+      "article": "Alan Turing",
+      "question": "What is the Turing test?",
+      "expected_keywords": [
+        "machine intelligence",
+        "Computing Machinery",
+        "intelligent behavior",
+        "measure of"
+      ],
+      "response": "A measure of machine intelligence",
+      "correct": true,
+      "latency_ms": 466.9995307922363
+    },
+    {
+      "article": "Alan Turing",
+      "question": "How did Alan Turing die?",
+      "expected_keywords": [
+        "cyanide",
+        "suicide"
+      ],
+      "response": "from cyanide poisoning",
+      "correct": true,
+      "latency_ms": 453.7653923034668
+    },
+    {
+      "article": "Alan Turing",
+      "question": "When was Turing granted a posthumous pardon?",
+      "expected_keywords": [
+        "2013"
+      ],
+      "response": "2013",
+      "correct": true,
+      "latency_ms": 497.6944923400879
+    },
+    {
+      "article": "The Great Wall of China",
+      "question": "How long is the Great Wall of China?",
+      "expected_keywords": [
+        "21,196",
+        "13,171"
+      ],
+      "response": "Approximately 21,196 kilometres (13,171 miles)",
+      "correct": true,
+      "latency_ms": 1024.4941711425781
+    },
+    {
+      "article": "The Great Wall of China",
+      "question": "Who built the most well-known early sections?",
+      "expected_keywords": [
+        "Qin Shi Huang"
+      ],
+      "response": "Qin Shi Huang",
+      "correct": true,
+      "latency_ms": 479.5262813568115
+    },
+    {
+      "article": "The Great Wall of China",
+      "question": "Which dynasty built the best-preserved sections?",
+      "expected_keywords": [
+        "Ming"
+      ],
+      "response": "Ming dynasty",
+      "correct": true,
+      "latency_ms": 414.6420955657959
+    },
+    {
+      "article": "The Great Wall of China",
+      "question": "Is the Great Wall visible from space?",
+      "expected_keywords": [
+        "not visible",
+        "not"
+      ],
+      "response": "No",
+      "correct": false,
+      "latency_ms": 402.0090103149414
+    },
+    {
+      "article": "The Great Wall of China",
+      "question": "When was the Great Wall designated a UNESCO World Heritage Site?",
+      "expected_keywords": [
+        "1987"
+      ],
+      "response": "1987",
+      "correct": true,
+      "latency_ms": 460.27374267578125
+    }
+  ],
+  "conversation_memory": [
+    {
+      "conversation": "conv_1",
+      "question": "What is Sarah's dog's name?",
+      "expected_keywords": [
+        "Max"
+      ],
+      "response": "Max",
+      "correct": true,
+      "latency_ms": 291.135311126709
+    },
+    {
+      "conversation": "conv_1",
+      "question": "Where does Sarah work?",
+      "expected_keywords": [
+        "Google"
+      ],
+      "response": "Google",
+      "correct": true,
+      "latency_ms": 286.2215042114258
+    },
+    {
+      "conversation": "conv_1",
+      "question": "Where did Sarah move from?",
+      "expected_keywords": [
+        "San Francisco"
+      ],
+      "response": "San Francisco",
+      "correct": true,
+      "latency_ms": 344.4032669067383
+    },
+    {
+      "conversation": "conv_1",
+      "question": "What is Sarah's favorite programming language?",
+      "expected_keywords": [
+        "Rust"
+      ],
+      "response": "Rust",
+      "correct": true,
+      "latency_ms": 313.0946159362793
+    },
+    {
+      "conversation": "conv_1",
+      "question": "Where did Sarah go to college?",
+      "expected_keywords": [
+        "MIT"
+      ],
+      "response": "MIT",
+      "correct": true,
+      "latency_ms": 283.04576873779297
+    },
+    {
+      "conversation": "conv_1",
+      "question": "What does James do for work?",
+      "expected_keywords": [
+        "doctor"
+      ],
+      "response": "works as a doctor at Swedish Medical Center",
+      "correct": true,
+      "latency_ms": 635.8754634857178
+    },
+    {
+      "conversation": "conv_1",
+      "question": "Where does James work?",
+      "expected_keywords": [
+        "Swedish Medical Center"
+      ],
+      "response": "Swedish Medical Center",
+      "correct": true,
+      "latency_ms": 467.16880798339844
+    },
+    {
+      "conversation": "conv_1",
+      "question": "What breed is Sarah's dog and how old is it?",
+      "expected_keywords": [
+        "golden retriever",
+        "3"
+      ],
+      "response": "golden retriever",
+      "correct": true,
+      "latency_ms": 433.2594871520996
+    },
+    {
+      "conversation": "conv_2",
+      "question": "What is the project codename?",
+      "expected_keywords": [
+        "Phoenix"
+      ],
+      "response": "Phoenix",
+      "correct": true,
+      "latency_ms": 418.703556060791
+    },
+    {
+      "conversation": "conv_2",
+      "question": "What consensus protocol does Phoenix use?",
+      "expected_keywords": [
+        "Raft"
+      ],
+      "response": "Raft",
+      "correct": true,
+      "latency_ms": 437.1528625488281
+    },
+    {
+      "conversation": "conv_2",
+      "question": "What is the 99th percentile latency?",
+      "expected_keywords": [
+        "50 milliseconds",
+        "50ms"
+      ],
+      "response": "50milliseconds",
+      "correct": false,
+      "latency_ms": 627.800464630127
+    },
+    {
+      "conversation": "conv_2",
+      "question": "What is the bloom filter false positive rate?",
+      "expected_keywords": [
+        "0.01"
+      ],
+      "response": "0.01%",
+      "correct": true,
+      "latency_ms": 594.531774520874
+    },
+    {
+      "conversation": "conv_2",
+      "question": "How many engineers are on the team?",
+      "expected_keywords": [
+        "8"
+      ],
+      "response": "8",
+      "correct": true,
+      "latency_ms": 354.1388511657715
+    },
+    {
+      "conversation": "conv_2",
+      "question": "Who is the team lead?",
+      "expected_keywords": [
+        "Dr. Chen",
+        "Chen"
+      ],
+      "response": "Dr. Chen",
+      "correct": true,
+      "latency_ms": 429.75568771362305
+    },
+    {
+      "conversation": "conv_2",
+      "question": "What languages is Phoenix written in?",
+      "expected_keywords": [
+        "Go"
+      ],
+      "response": "Go and Python",
+      "correct": true,
+      "latency_ms": 433.46261978149414
+    },
+    {
+      "conversation": "conv_2",
+      "question": "What is the target launch date?",
+      "expected_keywords": [
+        "Q3 2026"
+      ],
+      "response": "Q3 2026",
+      "correct": true,
+      "latency_ms": 724.5728969573975
+    },
+    {
+      "conversation": "conv_3",
+      "question": "What was Acme Corp's quarterly revenue?",
+      "expected_keywords": [
+        "13.2"
+      ],
+      "response": "$13.2 million",
+      "correct": true,
+      "latency_ms": 544.774055480957
+    },
+    {
+      "conversation": "conv_3",
+      "question": "What are the three models in the RX-500 series?",
+      "expected_keywords": [
+        "RX-500A",
+        "RX-500W",
+        "RX-500P"
+      ],
+      "response": "RX-500A, RX-500W, RX-500P",
+      "correct": true,
+      "latency_ms": 1130.8119297027588
+    },
+    {
+      "conversation": "conv_3",
+      "question": "Who is Acme Corp's main competitor?",
+      "expected_keywords": [
+        "Zenith"
+      ],
+      "response": "Zenith Robotics",
+      "correct": true,
+      "latency_ms": 1348.3834266662598
+    },
+    {
+      "conversation": "conv_3",
+      "question": "Where is Acme Corp headquartered?",
+      "expected_keywords": [
+        "Detroit"
+      ],
+      "response": "Detroit, Michigan",
+      "correct": true,
+      "latency_ms": 428.70497703552246
+    },
+    {
+      "conversation": "conv_3",
+      "question": "Where are Acme Corp's manufacturing plants?",
+      "expected_keywords": [
+        "Toledo",
+        "Monterrey"
+      ],
+      "response": "Toledo, Ohio and Monterrey, Mexico",
+      "correct": true,
+      "latency_ms": 645.1609134674072
+    },
+    {
+      "conversation": "conv_3",
+      "question": "Does Acme Corp have higher revenue than its competitor?",
+      "expected_keywords": [
+        "yes"
+      ],
+      "response": "Yes",
+      "correct": true,
+      "latency_ms": 2541.848659515381
+    }
+  ],
+  "noise_robustness": [
+    {
+      "question": "When was the Treaty of Westphalia signed?",
+      "expected_keywords": [
+        "1648"
+      ],
+      "response": "1648",
+      "correct": true,
+      "latency_ms": 643.7315940856934
+    },
+    {
+      "question": "What war did the Treaty of Westphalia end?",
+      "expected_keywords": [
+        "Thirty Years"
+      ],
+      "response": "Thirty Years' War",
+      "correct": true,
+      "latency_ms": 495.0518608093262
+    },
+    {
+      "question": "What principle did the Treaty of Westphalia establish?",
+      "expected_keywords": [
+        "sovereignty"
+      ],
+      "response": "state sovereignty",
+      "correct": true,
+      "latency_ms": 347.4581241607666
+    },
+    {
+      "question": "Who developed CRISPR-Cas9 for genome editing?",
+      "expected_keywords": [
+        "Doudna",
+        "Charpentier"
+      ],
+      "response": "Jennifer Doudna and Emmanuelle Charpentier",
+      "correct": true,
+      "latency_ms": 747.3251819610596
+    },
+    {
+      "question": "How does CRISPR work?",
+      "expected_keywords": [
+        "guide RNA",
+        "Cas9"
+      ],
+      "response": "CRISPR works by using a guide RNA to direct the Cas9 protein to a specific location in the genome, where it makes a double-strand break",
+      "correct": true,
+      "latency_ms": 1466.4719104766846
+    },
+    {
+      "question": "What Nobel Prize did the CRISPR developers win?",
+      "expected_keywords": [
+        "2020",
+        "Chemistry"
+      ],
+      "response": "2020 Nobel Prize in Chemistry",
+      "correct": true,
+      "latency_ms": 943.993091583252
+    },
+    {
+      "question": "What diseases can CRISPR potentially treat?",
+      "expected_keywords": [
+        "sickle cell"
+      ],
+      "response": "sickle cell disease",
+      "correct": true,
+      "latency_ms": 444.8671340942383
+    }
+  ],
+  "real_multihop": [
+    {
+      "question": "The 44th president was born in a city. What state is that city the capital of?",
+      "expected_keywords": [
+        "Hawaii"
+      ],
+      "response": "Hawaii",
+      "correct": true,
+      "hops": 3,
+      "latency_ms": 2081.1538696289062
+    },
+    {
+      "question": "The painter of the Mona Lisa was born in a town. What larger historical entity was that town part of?",
+      "expected_keywords": [
+        "Republic of Florence",
+        "Florence"
+      ],
+      "response": "the Republic of Florence",
+      "correct": true,
+      "hops": 2,
+      "latency_ms": 2386.260986328125
+    },
+    {
+      "question": "Einstein moved to a research institute in the US. Who founded that institute?",
+      "expected_keywords": [
+        "Flexner",
+        "Abraham Flexner"
+      ],
+      "response": "Abraham Flexner",
+      "correct": true,
+      "hops": 2,
+      "latency_ms": 467.4348831176758
+    },
+    {
+      "question": "The founder of Amazon attended a university. When was that university founded?",
+      "expected_keywords": [
+        "1746"
+      ],
+      "response": "1746",
+      "correct": true,
+      "hops": 2,
+      "latency_ms": 494.6315288543701
+    },
+    {
+      "question": "Fleming shared the Nobel Prize with someone who worked at a university. How old is that university?",
+      "expected_keywords": [
+        "1096",
+        "oldest"
+      ],
+      "response": "827 years",
+      "correct": false,
+      "hops": 3,
+      "latency_ms": 2737.964868545532
+    },
+    {
+      "question": "The founder of SpaceX was born in which country?",
+      "expected_keywords": [
+        "South Africa"
+      ],
+      "response": "South Africa",
+      "correct": true,
+      "hops": 2,
+      "latency_ms": 2201.470136642456
+    },
+    {
+      "question": "Python was created by someone working at a research institute. When was that institute founded?",
+      "expected_keywords": [
+        "1946"
+      ],
+      "response": "1946",
+      "correct": true,
+      "hops": 2,
+      "latency_ms": 453.21011543273926
+    }
+  ]
+}
